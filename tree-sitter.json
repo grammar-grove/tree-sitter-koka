@@ -5,15 +5,14 @@
       "camelcase": "Koka",
       "scope": "source.koka",
       "path": ".",
-      "file-types": [
-        "kk"
-      ],
+      "file-types": ["kk"],
       "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
       "injection-regex": "koka"
     }
   ],
   "metadata": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "license": "MIT",
     "description": "Koka grammar for tree-sitter",
     "authors": [
@@ -22,15 +21,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/koka-community/tree-sitter-koka"
+      "repository": "https://github.com/grammar-grove/tree-sitter-koka"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true
   }
 }

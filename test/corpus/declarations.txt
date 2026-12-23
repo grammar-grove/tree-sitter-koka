@@ -1,0 +1,58 @@
+================================================================================
+Module header, import and function
+================================================================================
+
+module shapes
+
+import std/num/float64
+
+pub fun id(x : int) : int
+  x
+
+--------------------------------------------------------------------------------
+
+(program
+  (modulepath
+    (varid
+      (id)))
+  (declarations
+    (import
+      (modulepath
+        (qvarid
+          (qid))))
+    (topdecl
+      (pub)
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id))))))))
+          (tresult
+            (tatomic
+              (tbasic
+                (typecon
+                  (varid
+                    (id))))))
+          (block
+            (statement
+              (basicexpr
+                (opexpr
+                  (atom
+                    (name
+                      (qidentifier
+                        (identifier
+                          (varid
+                            (id)))))))))))))))

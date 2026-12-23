@@ -1,0 +1,85 @@
+================================================================================
+Effect declaration and handler
+================================================================================
+
+effect ask
+  ctl ask() : int
+
+fun run()
+  with handler
+    ctl ask() resume(42)
+  ask() + 1
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (typedecl
+        (varid
+          (id))
+        (opdecls
+          (operations
+            (operation
+              (identifier
+                (varid
+                  (id)))
+              (tatomic
+                (tbasic
+                  (typecon
+                    (varid
+                      (id))))))))))
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (withstat
+                    (basicexpr
+                      (handlerexpr
+                        (opclauses
+                          (opclausex
+                            (opclause
+                              (qidentifier
+                                (identifier
+                                  (varid
+                                    (id))))
+                              (opparams)
+                              (bodyexpr
+                                (expr
+                                  (basicexpr
+                                    (opexpr
+                                      (atom
+                                        (name
+                                          (qidentifier
+                                            (identifier
+                                              (varid
+                                                (id))))))
+                                      (arguments
+                                        (argument
+                                          (expr
+                                            (basicexpr
+                                              (opexpr
+                                                (atom
+                                                  (literal
+                                                    (int)))))))))))))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id))))))
+                      (op
+                        (OP))
+                      (atom
+                        (literal
+                          (int))))))))))))))

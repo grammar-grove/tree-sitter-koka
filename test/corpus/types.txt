@@ -1,0 +1,108 @@
+================================================================================
+Type, struct, alias and value declarations
+================================================================================
+
+type shape
+  Circle(radius : float64)
+  Square(side : float64)
+
+struct point(x : float64, y : float64)
+
+alias area = float64
+
+val half = 0.5
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (typedecl
+        (typeid
+          (varid
+            (id)))
+        (typebody
+          (constructors
+            (constructor
+              (conid)
+              (conparams
+                (parameters
+                  (parameter
+                    (paramid
+                      (identifier
+                        (varid
+                          (id))))
+                    (type
+                      (tatomic
+                        (tbasic
+                          (typecon
+                            (varid
+                              (id))))))))))
+            (constructor
+              (conid)
+              (conparams
+                (parameters
+                  (parameter
+                    (paramid
+                      (identifier
+                        (varid
+                          (id))))
+                    (type
+                      (tatomic
+                        (tbasic
+                          (typecon
+                            (varid
+                              (id))))))))))))))
+    (topdecl
+      (typedecl
+        (typeid
+          (varid
+            (id)))
+        (conparams
+          (parameters
+            (parameter
+              (paramid
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id)))))))
+            (parameter
+              (paramid
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id)))))))))))
+    (topdecl
+      (aliasdecl
+        (typeid
+          (varid
+            (id)))
+        (type
+          (tatomic
+            (tbasic
+              (typecon
+                (varid
+                  (id))))))))
+    (topdecl
+      (puredecl
+        (binder
+          (qidentifier
+            (identifier
+              (varid
+                (id)))))
+        (expr
+          (basicexpr
+            (opexpr
+              (atom
+                (literal
+                  (float))))))))))

@@ -199,7 +199,7 @@
 
 (operation
   (identifier) @function)
-  
+
 
 ; Function calls
 

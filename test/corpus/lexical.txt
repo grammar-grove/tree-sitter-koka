@@ -1,0 +1,69 @@
+================================================================================
+Comments, raw strings and ctx
+================================================================================
+
+// line comment
+fun f(ctx)
+  /* block /* nested */ comment */
+  val s = r#"raw "quoted" string"#
+  val c = '\n'
+  ctx s
+
+--------------------------------------------------------------------------------
+
+(program
+  (linecomment)
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))))
+          (bodyexpr
+            (expr
+              (block
+                (blockcomment
+                  (blockcomment))
+                (statement
+                  (decl
+                    (pattern
+                      (identifier
+                        (varid
+                          (id))))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (literal
+                              (string))))))))
+                (statement
+                  (decl
+                    (pattern
+                      (identifier
+                        (varid)))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (literal
+                              (char
+                                (escape)))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (ctxexpr
+                          (atom
+                            (name
+                              (qidentifier
+                                (identifier
+                                  (varid
+                                    (id)))))))))))))))))))

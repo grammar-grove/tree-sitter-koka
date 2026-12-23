@@ -1,0 +1,187 @@
+================================================================================
+Match and if expressions
+================================================================================
+
+fun area(s : shape) : float64
+  match s
+    Circle(r) -> half * r * r
+    Square(d) -> d * d
+
+fun sign(n : int) : string
+  if n > 0 then "pos"
+  elif n < 0 then "neg"
+  else "zero"
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id))))))))
+          (tresult
+            (tatomic
+              (tbasic
+                (typecon
+                  (varid
+                    (id))))))
+          (block
+            (statement
+              (basicexpr
+                (matchexpr
+                  (ntlexpr
+                    (atom
+                      (name
+                        (qidentifier
+                          (identifier
+                            (varid
+                              (id)))))))
+                  (matchrules
+                    (matchrule
+                      (patterns
+                        (pattern
+                          (conid)
+                          (patargs
+                            (patarg
+                              (pattern
+                                (identifier
+                                  (varid
+                                    (id))))))))
+                      (expr
+                        (basicexpr
+                          (opexpr
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))
+                            (op
+                              (OP))
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))
+                            (op
+                              (OP))
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))))))
+                    (matchrule
+                      (patterns
+                        (pattern
+                          (conid)
+                          (patargs
+                            (patarg
+                              (pattern
+                                (identifier
+                                  (varid
+                                    (id))))))))
+                      (expr
+                        (basicexpr
+                          (opexpr
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))
+                            (op
+                              (OP))
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))))))))))))))
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id))))))))
+          (tresult
+            (tatomic
+              (tbasic
+                (typecon
+                  (varid
+                    (id))))))
+          (block
+            (statement
+              (basicexpr
+                (ifexpr
+                  (ntlexpr
+                    (atom
+                      (name
+                        (qidentifier
+                          (identifier
+                            (varid
+                              (id))))))
+                    (op)
+                    (atom
+                      (literal
+                        (int))))
+                  (expr
+                    (basicexpr
+                      (opexpr
+                        (atom
+                          (literal
+                            (string))))))
+                  (elifs
+                    (ntlexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id))))))
+                      (op)
+                      (atom
+                        (literal
+                          (int))))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (literal
+                              (string))))))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (literal
+                              (string))))))))))))))))
