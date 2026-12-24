@@ -1,0 +1,358 @@
+========================================
+if_branch_on_the_same_line
+========================================
+
+fun f()
+  if x return 1
+  if a b else c
+  if best[i] > best[end] then end := i
+  if f(x) || g(y)
+    then b
+
+---
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (basicexpr
+                    (ifexpr
+                      (ntlexpr
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id)))))))
+                      (expr
+                        (basicexpr
+                          (opexpr
+                            (atom
+                              (literal
+                                (int)))))))))
+                (statement
+                  (basicexpr
+                    (ifexpr
+                      (ntlexpr
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id)))))))
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (name
+                              (qidentifier
+                                (identifier
+                                  (varid
+                                    (id))))))))
+                      (elifs
+                        (expr
+                          (basicexpr
+                            (opexpr
+                              (atom
+                                (name
+                                  (qidentifier
+                                    (identifier
+                                      (varid))))))))))))
+                (statement
+                  (basicexpr
+                    (ifexpr
+                      (ntlexpr
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))))
+                        (arguments
+                          (argument
+                            (expr
+                              (basicexpr
+                                (opexpr
+                                  (atom
+                                    (name
+                                      (qidentifier
+                                        (identifier
+                                          (varid
+                                            (id)))))))))))
+                        (op)
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))))
+                        (arguments
+                          (argument
+                            (expr
+                              (basicexpr
+                                (opexpr
+                                  (atom
+                                    (name
+                                      (qidentifier
+                                        (identifier
+                                          (varid
+                                            (id))))))))))))
+                      (expr
+                        (basicexpr
+                          (opexpr
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))
+                            (op)
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))))))))
+                (statement
+                  (basicexpr
+                    (ifexpr
+                      (ntlexpr
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))))
+                        (arguments
+                          (argument
+                            (expr
+                              (basicexpr
+                                (opexpr
+                                  (atom
+                                    (name
+                                      (qidentifier
+                                        (identifier
+                                          (varid
+                                            (id)))))))))))
+                        (op
+                          (OP))
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))))
+                        (arguments
+                          (argument
+                            (expr
+                              (basicexpr
+                                (opexpr
+                                  (atom
+                                    (name
+                                      (qidentifier
+                                        (identifier
+                                          (varid
+                                            (id))))))))))))
+                      (expr
+                        (basicexpr
+                          (opexpr
+                            (atom
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))))))))))))))))
+
+========================================
+finally_with_empty_parameters
+========================================
+
+fun f()
+  with finally() println("x")
+  g()
+
+---
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (withstat
+                    (opclausex
+                      (bodyexpr
+                        (expr
+                          (basicexpr
+                            (opexpr
+                              (atom
+                                (name
+                                  (qidentifier
+                                    (identifier
+                                      (varid
+                                        (id))))))
+                              (arguments
+                                (argument
+                                  (expr
+                                    (basicexpr
+                                      (opexpr
+                                        (atom
+                                          (literal
+                                            (string)))))))))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id)))))))))))))))))
+
+========================================
+with_wildcard_binder
+========================================
+
+fun f()
+  with _x = g(1)
+  h()
+
+---
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (withstat
+                    (wildcard)
+                    (basicexpr
+                      (opexpr
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))))
+                        (arguments
+                          (argument
+                            (expr
+                              (basicexpr
+                                (opexpr
+                                  (atom
+                                    (literal
+                                      (int))))))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id)))))))))))))))))
+
+========================================
+operation_without_parameters
+========================================
+
+val h = handler
+  ctl fail -> 1
+
+---
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (binder
+          (qidentifier
+            (identifier
+              (varid
+                (id)))))
+        (expr
+          (basicexpr
+            (handlerexpr
+              (opclauses
+                (opclausex
+                  (opclause
+                    (qidentifier
+                      (identifier
+                        (varid
+                          (id))))
+                    (bodyexpr
+                      (expr
+                        (basicexpr
+                          (opexpr
+                            (atom
+                              (literal
+                                (int)))))))))))))))))
+
+========================================
+deprecated_extern_include
+========================================
+
+extern include {
+  js file "a.js"
+}
+
+---
+
+(program
+  (declarations
+    (eimport
+      (externimpbody
+        (externimp
+          (externtarget)
+          (varid)
+          (string))))))
+
+========================================
+deprecated_operation_keywords
+========================================
+
+effect e
+  brk f() : a
+
+---
+
+(program
+  (declarations
+    (topdecl
+      (typedecl
+        (varid
+          (id))
+        (opdecls
+          (operations
+            (operation
+              (identifier
+                (varid
+                  (id)))
+              (tatomic
+                (tbasic
+                  (typecon
+                    (varid
+                      (id))))))))))))

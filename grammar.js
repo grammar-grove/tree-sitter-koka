@@ -16,6 +16,13 @@ module.exports = grammar({
   ],
   extras: ($) => [/[ \t\r\n]/, $.linecomment, $.blockcomment],
   conflicts: ($) => [
+    [$._bareopexpr],
+    [$.paramid, $.qidentifier],
+    [$.ctxhole, $.wildcard],
+    [$.atom, $.opparams],
+    [$.atom, $._finally],
+    [$.varid, $._finally],
+    [$.ntlexpr],
     [$.ifexpr],
     [$.opexpr],
     [$.parameters],
@@ -171,7 +178,8 @@ module.exports = grammar({
         seq(
           optional($.pub),
           optional($.controlmod),
-          choice("ctl", "control"),
+          // `except` and `brk` are deprecated spellings of `final ctl`
+          choice("ctl", "control", "except", "brk"),
           $.identifier,
           optional($.typeparams),
           $._open_round_brace,
@@ -234,12 +242,16 @@ module.exports = grammar({
       choice(
         seq("if", $.ntlexpr, choice(seq("then", $._blockexpr), $.block), optional($.elifs)),
         seq("if", $.ntlexpr, "return", $.expr),
+        // Deprecated but accepted: the branch on the same line without `then`
+        prec.dynamic(-1, seq("if", $.ntlexpr, alias($._bareexpr, $.basicexpr), optional($.elifs))),
       ),
     elifs: ($) =>
       prec.right(
         choice(
           seq(
-            repeat1(seq("elif", $.ntlexpr, choice(seq("then", $._blockexpr), $.block))),
+            repeat1(
+              seq("elif", $.ntlexpr, choice(seq("then", $._blockexpr), $.block, alias($._bareexpr, $.basicexpr))),
+            ),
             optional(seq("else", $._blockexpr)),
           ),
           seq("else", $._blockexpr),
@@ -264,6 +276,28 @@ module.exports = grammar({
         ),
         $._qoperator,
       ),
+    // A branch without `then` cannot start with `(` or `[`, which would apply or
+    // index the condition
+    _bareexpr: ($) => alias($._bareopexpr, $.opexpr),
+    _bareopexpr: ($) =>
+      sep1(
+        seq(
+          repeat(choice("!", "~")),
+          alias($._bareatom, $.atom),
+          repeat(
+            choice(
+              field("call", seq($._open_round_brace, optional($.arguments), ")")),
+              field("index", seq($._open_square_brace, optional($.arguments), "]")),
+              field("dot", seq(".", $.name)),
+              field("dotcall", seq(".", $._open_round_brace, optional($.arguments), ")")),
+              field("trailing_lambda", $.block),
+              field("trailing_lambda", $.fnexpr),
+            ),
+          ),
+        ),
+        $._qoperator,
+      ),
+    _bareatom: ($) => choice($.name, $.literal),
     ntlexpr: ($) =>
       sep1(
         seq(
@@ -401,7 +435,8 @@ module.exports = grammar({
     withstat: ($) =>
       choice(
         seq("with", $.basicexpr),
-        seq("with", $.binder, choice("<-", "="), $.basicexpr),
+        seq("with", optional($.override), optional($.witheff), alias($._finally, $.opclausex)),
+        seq("with", choice($.binder, $.wildcard), choice("<-", "="), $.basicexpr),
         seq("with", optional($.override), optional($.witheff), $.opclause),
         seq("with", optional($.override), optional($.witheff), $.opclauses),
         seq("with", $.binder, choice("<-", "="), optional($.witheff), $.opclause),
@@ -411,18 +446,20 @@ module.exports = grammar({
     opclauses: ($) => braced($, $.opclausex),
     opclausex: ($) =>
       choice(
-        seq("finally", $.bodyexpr),
+        $._finally,
         seq("initially", $._open_round_brace, $.opparam, ")", $.bodyexpr),
         $.opclause,
         // Deprecated forms the compiler still accepts: an operation without `fun`/`ctl`, and `return x`.
         seq($.qidentifier, $.opparams, $.bodyexpr),
         seq("return", $.paramid, $.bodyexpr),
       ),
+    // `finally ()` may be written with an empty parameter list
+    _finally: ($) => prec.dynamic(1, seq("finally", optional(seq($._open_round_brace, ")")), $.bodyexpr)),
     opclause: ($) =>
       choice(
         seq("val", $.qidentifier, "=", $._blockexpr),
         seq("val", $.qidentifier, ":", $.type, "=", $._blockexpr),
-        seq("fun", $.qidentifier, $.opparams, $.bodyexpr),
+        seq("fun", $.qidentifier, optional($.opparams), $.bodyexpr),
         seq(
           choice(
             seq(optional($.controlmod), "ctl"),
@@ -434,7 +471,7 @@ module.exports = grammar({
             "except",
           ),
           $.qidentifier,
-          $.opparams,
+          optional($.opparams),
           $.bodyexpr,
         ),
         seq("return", $._open_round_brace, $.opparam, ")", $.bodyexpr),
@@ -491,7 +528,7 @@ module.exports = grammar({
     _open_square_brace: ($) => prec.right(seq("[", optional($._end_continuation_signal))),
     _open_angle_brace: ($) => prec.right(seq("<", optional($._end_continuation_signal))),
     _open_round_brace: ($) => prec.right(seq("(", optional($._end_continuation_signal))),
-    _IMPORT_EXTERN: ($) => choice(seq("import", "extern"), seq("extern", "import")),
+    _IMPORT_EXTERN: ($) => choice(seq("import", "extern"), seq("extern", "import"), seq("extern", "include")),
     // Character classes
     _symbols: (_) => /[$%&*+!\\^#~=.\-:|<>]+|\//,
     conid: (_) => /@?[A-Z][a-zA-Z0-9_@-]*'*/,
