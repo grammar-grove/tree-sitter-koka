@@ -22,7 +22,6 @@ module.exports = grammar({
     [$.atom, $.opparams],
     [$.atom, $._finally],
     [$.varid, $._finally],
-    [$.ntlexpr],
     [$.ifexpr],
     [$.opexpr],
     [$.parameters],
