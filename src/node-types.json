@@ -108,6 +108,10 @@
       "required": true,
       "types": [
         {
+          "type": "annot",
+          "named": true
+        },
+        {
           "type": "expr",
           "named": true
         },
@@ -247,22 +251,6 @@
     }
   },
   {
-    "type": "blockcomment",
-    "named": true,
-    "extra": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "blockcomment",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "bodyexpr",
     "named": true,
     "fields": {},
@@ -359,6 +347,10 @@
           "named": true
         },
         {
+          "type": "qconid",
+          "named": true
+        },
+        {
           "type": "typeparams",
           "named": true
         }
@@ -414,11 +406,19 @@
         "required": false,
         "types": [
           {
+            "type": "fipmod",
+            "named": true
+          },
+          {
             "type": "fun",
             "named": false
           },
           {
             "type": "fundecl",
+            "named": true
+          },
+          {
+            "type": "inlinemod",
             "named": true
           }
         ]
@@ -510,11 +510,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "externimpbody",
+          "named": true
+        },
+        {
+          "type": "pub",
           "named": true
         }
       ]
@@ -528,6 +532,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "block",
+          "named": true
+        },
         {
           "type": "expr",
           "named": true
@@ -565,6 +573,40 @@
         },
         {
           "type": "withexpr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "externattr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "varid",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "externattrs",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "externattr",
           "named": true
         }
       ]
@@ -622,8 +664,12 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
+        {
+          "type": "externattrs",
+          "named": true
+        },
         {
           "type": "externtarget",
           "named": true
@@ -649,7 +695,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "externimp",
@@ -671,6 +717,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "externattrs",
+          "named": true
+        },
         {
           "type": "externinline",
           "named": true
@@ -896,6 +946,10 @@
           "named": true
         },
         {
+          "type": "opclause",
+          "named": true
+        },
+        {
           "type": "opclauses",
           "named": true
         },
@@ -930,11 +984,6 @@
     }
   },
   {
-    "type": "idop",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "ifexpr",
     "named": true,
     "fields": {},
@@ -942,6 +991,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "block",
+          "named": true
+        },
         {
           "type": "elifs",
           "named": true
@@ -966,11 +1019,38 @@
       "required": true,
       "types": [
         {
+          "type": "importtarget",
+          "named": true
+        },
+        {
           "type": "modulepath",
           "named": true
         },
         {
           "type": "pub",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "importtarget",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "externattrs",
+          "named": true
+        },
+        {
+          "type": "externtarget",
+          "named": true
+        },
+        {
+          "type": "modulepath",
           "named": true
         }
       ]
@@ -1108,6 +1188,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "block",
+          "named": true
+        },
         {
           "type": "expr",
           "named": true
@@ -1360,6 +1444,18 @@
         {
           "type": "opparam",
           "named": true
+        },
+        {
+          "type": "opparams",
+          "named": true
+        },
+        {
+          "type": "paramid",
+          "named": true
+        },
+        {
+          "type": "qidentifier",
+          "named": true
         }
       ]
     }
@@ -1594,6 +1690,10 @@
           "named": true
         },
         {
+          "type": "qimplicit",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -1699,6 +1799,10 @@
           {
             "type": "patargs",
             "named": true
+          },
+          {
+            "type": "qconid",
+            "named": true
           }
         ]
       },
@@ -1749,6 +1853,10 @@
         },
         {
           "type": "literal",
+          "named": true
+        },
+        {
+          "type": "qvarid",
           "named": true
         },
         {
@@ -1859,6 +1967,11 @@
     }
   },
   {
+    "type": "pub",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "puredecl",
     "named": true,
     "fields": {
@@ -1942,29 +2055,7 @@
   {
     "type": "qimplicit",
     "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "id",
-          "named": true
-        },
-        {
-          "type": "idop",
-          "named": true
-        },
-        {
-          "type": "qid",
-          "named": true
-        },
-        {
-          "type": "qidop",
-          "named": true
-        }
-      ]
-    }
+    "fields": {}
   },
   {
     "type": "qualifier",
@@ -2237,6 +2328,10 @@
           "named": true
         },
         {
+          "type": "qimplicit",
+          "named": true
+        },
+        {
           "type": "type",
           "named": true
         }
@@ -2290,15 +2385,15 @@
           "named": true
         },
         {
+          "type": "someforalls",
+          "named": true
+        },
+        {
           "type": "tatomic",
           "named": true
         },
         {
           "type": "tresult",
-          "named": true
-        },
-        {
-          "type": "typeparams",
           "named": true
         }
       ]
@@ -2732,6 +2827,10 @@
           "named": true
         },
         {
+          "type": "opclauses",
+          "named": true
+        },
+        {
           "type": "override",
           "named": true
         },
@@ -2763,10 +2862,6 @@
     "named": false
   },
   {
-    "type": "*/",
-    "named": false
-  },
-  {
     "type": ",",
     "named": false
   },
@@ -2776,10 +2871,6 @@
   },
   {
     "type": ".",
-    "named": false
-  },
-  {
-    "type": "/*",
     "named": false
   },
   {
@@ -2847,6 +2938,11 @@
     "named": false
   },
   {
+    "type": "blockcomment",
+    "named": true,
+    "extra": true
+  },
+  {
     "type": "borrow",
     "named": true
   },
@@ -2871,6 +2967,10 @@
     "named": true
   },
   {
+    "type": "control",
+    "named": false
+  },
+  {
     "type": "cs",
     "named": false
   },
@@ -2880,6 +2980,10 @@
   },
   {
     "type": "ctx",
+    "named": false
+  },
+  {
+    "type": "default",
     "named": false
   },
   {
@@ -2901,6 +3005,10 @@
   {
     "type": "escape",
     "named": true
+  },
+  {
+    "type": "except",
+    "named": false
   },
   {
     "type": "extend",
@@ -2955,6 +3063,10 @@
     "named": true
   },
   {
+    "type": "idop",
+    "named": true
+  },
+  {
     "type": "if",
     "named": false
   },
@@ -2980,6 +3092,10 @@
   },
   {
     "type": "initially",
+    "named": false
+  },
+  {
+    "type": "inject",
     "named": false
   },
   {
@@ -3032,8 +3148,16 @@
     "named": true
   },
   {
+    "type": "private",
+    "named": false
+  },
+  {
     "type": "pub",
-    "named": true
+    "named": false
+  },
+  {
+    "type": "public",
+    "named": false
   },
   {
     "type": "qconid",
@@ -3049,6 +3173,18 @@
   },
   {
     "type": "raw",
+    "named": false
+  },
+  {
+    "type": "rawctl",
+    "named": false
+  },
+  {
+    "type": "rcontrol",
+    "named": false
+  },
+  {
+    "type": "rec",
     "named": false
   },
   {

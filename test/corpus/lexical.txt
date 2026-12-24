@@ -27,11 +27,10 @@ fun f(ctx)
                 (identifier
                   (varid
                     (id))))))
+          (blockcomment)
           (bodyexpr
             (expr
               (block
-                (blockcomment
-                  (blockcomment))
                 (statement
                   (decl
                     (pattern

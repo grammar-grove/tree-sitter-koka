@@ -1,0 +1,1144 @@
+================================================================================
+Comment at column zero before the first line of a block
+================================================================================
+
+fun greet()
+// a note
+  println("hello")
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (linecomment)
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id))))))
+                      (arguments
+                        (argument
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (literal
+                                    (string)))))))))))))))))))
+
+================================================================================
+Comments in and after a block keep its layout
+================================================================================
+
+fun main()
+  val x = 1
+// outdented note
+  x
+/* after */
+
+fun other() 2
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (decl
+                    (pattern
+                      (identifier
+                        (varid
+                          (id))))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (literal
+                              (int))))))))
+                (linecomment)
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id)))))))))
+                (blockcomment)))))))
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (basicexpr
+                (opexpr
+                  (atom
+                    (literal
+                      (int))))))))))))
+
+================================================================================
+Explicit braces whose first line is a comment
+================================================================================
+
+fun main() {
+      // indented further than the statements
+  val x = 1
+  x
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (linecomment)
+                (statement
+                  (decl
+                    (pattern
+                      (identifier
+                        (varid
+                          (id))))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (literal
+                              (int))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id)))))))))))))))))
+
+================================================================================
+Comment markers inside string literals
+================================================================================
+
+val s = "// not a comment /* nor this"
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (binder
+          (qidentifier
+            (identifier
+              (varid
+                (id)))))
+        (expr
+          (basicexpr
+            (opexpr
+              (atom
+                (literal
+                  (string))))))))))
+
+================================================================================
+Operators at the start and end of a line continue it
+================================================================================
+
+val total = first ++
+  second
+  ++ third
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (binder
+          (qidentifier
+            (identifier
+              (varid
+                (id)))))
+        (expr
+          (basicexpr
+            (opexpr
+              (atom
+                (name
+                  (qidentifier
+                    (identifier
+                      (varid
+                        (id))))))
+              (op
+                (OP))
+              (atom
+                (name
+                  (qidentifier
+                    (identifier
+                      (varid
+                        (id))))))
+              (op
+                (OP))
+              (atom
+                (name
+                  (qidentifier
+                    (identifier
+                      (varid
+                        (id)))))))))))))
+
+================================================================================
+Less-than and negative literals at the start of a line
+================================================================================
+
+fun main()
+  val a = 1
+  -1
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (decl
+                    (pattern
+                      (identifier
+                        (varid
+                          (id))))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (literal
+                              (int))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (literal
+                          (int))))))))))))))
+
+================================================================================
+Braces closed on the line of the last statement
+================================================================================
+
+fun main() {
+  match x {
+    Nil -> 0 } }
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (basicexpr
+                    (matchexpr
+                      (ntlexpr
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id)))))))
+                      (matchrules
+                        (matchrule
+                          (patterns
+                            (pattern
+                              (conid)))
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (literal
+                                    (int)))))))))))))))))))
+
+================================================================================
+Guards, unnamed fields, qualified constructor patterns and qualified binders
+================================================================================
+
+type shape
+  Circle( : float64 )
+
+fun name(s)
+  val my/eq = int/eq
+  match s
+    mod/Circle(r) | r > 0.0 -> "big"
+                  | True -> "point"
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (typedecl
+        (typeid
+          (varid
+            (id)))
+        (typebody
+          (constructors
+            (constructor
+              (conid)
+              (conparams
+                (parameters
+                  (parameter
+                    (type
+                      (tatomic
+                        (tbasic
+                          (typecon
+                            (varid
+                              (id))))))))))))))
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))))
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (decl
+                    (pattern
+                      (qvarid
+                        (qid)))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (name
+                              (qidentifier
+                                (qvarid
+                                  (qid))))))))))
+                (statement
+                  (basicexpr
+                    (matchexpr
+                      (ntlexpr
+                        (atom
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id)))))))
+                      (matchrules
+                        (matchrule
+                          (patterns
+                            (pattern
+                              (qconid)
+                              (patargs
+                                (patarg
+                                  (pattern
+                                    (identifier
+                                      (varid
+                                        (id))))))))
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (name
+                                    (qidentifier
+                                      (identifier
+                                        (varid
+                                          (id))))))
+                                (op)
+                                (atom
+                                  (literal
+                                    (float))))))
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (literal
+                                    (string))))))
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (name
+                                    (conid))))))
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (literal
+                                    (string)))))))))))))))))))
+
+================================================================================
+Conditional externals and imports
+================================================================================
+
+import sample/loop
+  [host=libc] sample/native/loop
+  [host=web] sample/web/loop
+
+extern import
+  c[host=libc] { library="sample" }
+  js file "sample.js"
+
+pub inline extern peek : (i : int, ?pos : string) -> int
+  c inline "#1"
+  js "peek"
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (import
+      (modulepath
+        (qvarid
+          (qid)))
+      (importtarget
+        (externattrs
+          (externattr
+            (varid
+              (id))
+            (varid
+              (id))))
+        (modulepath
+          (qvarid
+            (qid))))
+      (importtarget
+        (externattrs
+          (externattr
+            (varid
+              (id))
+            (varid
+              (id))))
+        (modulepath
+          (qvarid
+            (qid)))))
+    (eimport
+      (externimpbody
+        (externimp
+          (externtarget)
+          (externattrs
+            (externattr
+              (varid
+                (id))
+              (varid
+                (id))))
+          (externval
+            (varid
+              (id))
+            (string)))
+        (externimp
+          (externtarget)
+          (varid)
+          (string))))
+    (topdecl
+      (pub)
+      (externdecl
+        (inlinemod)
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (externtype
+          (typescheme
+            (tatomic
+              (tbasic
+                (tparams
+                  (tparam
+                    (identifier
+                      (varid
+                        (id)))
+                    (type
+                      (tatomic
+                        (tbasic
+                          (typecon
+                            (varid
+                              (id)))))))
+                  (tparam
+                    (qimplicit)
+                    (type
+                      (tatomic
+                        (tbasic
+                          (typecon
+                            (varid
+                              (id))))))))))
+            (tresult
+              (tatomic
+                (tbasic
+                  (typecon
+                    (varid
+                      (id))))))))
+        (externbody
+          (externstat
+            (externtarget)
+            (externinline)
+            (string))
+          (externstat
+            (externtarget)
+            (string)))))))
+
+================================================================================
+Handlers in every written form
+================================================================================
+
+named scoped effect file<s::S>
+  fun read() : string
+
+fun main()
+  val h = handler fun ask() 1
+  with f = named handler
+    fun read() "x"
+  with {
+    return(x) x
+  }
+  with override ctl yield(x) resume(())
+  mask<console,file>
+    f.read()
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (typedecl
+        (effectmod)
+        (varid)
+        (typeparams
+          (tbinder
+            (varid
+              (id))
+            (kannot
+              (kind
+                (katom
+                  (conid))))))
+        (opdecls
+          (operations
+            (operation
+              (identifier
+                (varid
+                  (id)))
+              (tatomic
+                (tbasic
+                  (typecon
+                    (varid
+                      (id))))))))))
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (decl
+                    (pattern
+                      (identifier
+                        (varid
+                          (id))))
+                    (expr
+                      (basicexpr
+                        (handlerexpr
+                          (opclause
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))
+                            (opparams)
+                            (bodyexpr
+                              (expr
+                                (basicexpr
+                                  (opexpr
+                                    (atom
+                                      (literal
+                                        (int)))))))))))))
+                (statement
+                  (withstat
+                    (binder
+                      (qidentifier
+                        (identifier
+                          (varid
+                            (id)))))
+                    (basicexpr
+                      (handlerexpr
+                        (opclauses
+                          (opclausex
+                            (opclause
+                              (qidentifier
+                                (identifier
+                                  (varid
+                                    (id))))
+                              (opparams)
+                              (bodyexpr
+                                (expr
+                                  (basicexpr
+                                    (opexpr
+                                      (atom
+                                        (literal
+                                          (string))))))))))))))
+                (statement
+                  (withstat
+                    (opclauses
+                      (opclausex
+                        (opclause
+                          (opparam
+                            (paramid
+                              (identifier
+                                (varid
+                                  (id)))))
+                          (bodyexpr
+                            (expr
+                              (basicexpr
+                                (opexpr
+                                  (atom
+                                    (name
+                                      (qidentifier
+                                        (identifier
+                                          (varid
+                                            (id)))))))))))))))
+                (statement
+                  (withstat
+                    (override)
+                    (opclause
+                      (qidentifier
+                        (identifier
+                          (varid
+                            (id))))
+                      (opparams
+                        (opparam
+                          (paramid
+                            (identifier
+                              (varid
+                                (id))))))
+                      (bodyexpr
+                        (expr
+                          (basicexpr
+                            (opexpr
+                              (atom
+                                (name
+                                  (qidentifier
+                                    (identifier
+                                      (varid
+                                        (id))))))
+                              (arguments
+                                (argument
+                                  (expr
+                                    (basicexpr
+                                      (opexpr
+                                        (atom)))))))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (mask
+                          (tbasic
+                            (typecon
+                              (varid
+                                (id))))
+                          (tbasic
+                            (typecon
+                              (varid)))))
+                      (block
+                        (statement
+                          (basicexpr
+                            (opexpr
+                              (atom
+                                (name
+                                  (qidentifier
+                                    (identifier
+                                      (varid
+                                        (id))))))
+                              (name
+                                (qidentifier
+                                  (identifier
+                                    (varid
+                                      (id))))))))))))))))))))
+
+================================================================================
+If without then, and elif without else
+================================================================================
+
+fun main(n)
+  if (n > 0)
+    println("positive")
+  elif (n < 0) {
+    println("negative")
+  }
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))))
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (basicexpr
+                    (ifexpr
+                      (ntlexpr
+                        (atom
+                          (aexprs
+                            (expr
+                              (basicexpr
+                                (opexpr
+                                  (atom
+                                    (name
+                                      (qidentifier
+                                        (identifier
+                                          (varid
+                                            (id))))))
+                                  (op)
+                                  (atom
+                                    (literal
+                                      (int)))))))))
+                      (block
+                        (statement
+                          (basicexpr
+                            (opexpr
+                              (atom
+                                (name
+                                  (qidentifier
+                                    (identifier
+                                      (varid
+                                        (id))))))
+                              (arguments
+                                (argument
+                                  (expr
+                                    (basicexpr
+                                      (opexpr
+                                        (atom
+                                          (literal
+                                            (string))))))))))))
+                      (elifs
+                        (ntlexpr
+                          (atom
+                            (aexprs
+                              (expr
+                                (basicexpr
+                                  (opexpr
+                                    (atom
+                                      (name
+                                        (qidentifier
+                                          (identifier
+                                            (varid
+                                              (id))))))
+                                    (op)
+                                    (atom
+                                      (literal
+                                        (int)))))))))
+                        (block
+                          (statement
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (name
+                                    (qidentifier
+                                      (identifier
+                                        (varid
+                                          (id))))))
+                                (arguments
+                                  (argument
+                                    (expr
+                                      (basicexpr
+                                        (opexpr
+                                          (atom
+                                            (literal
+                                              (string))))))))))))))))))))))))
+
+================================================================================
+Line directives
+================================================================================
+
+#line 10
+val x = 1
+#line 20
+val y = 2
+
+--------------------------------------------------------------------------------
+
+(program
+  (linecomment)
+  (declarations
+    (topdecl
+      (puredecl
+        (binder
+          (qidentifier
+            (identifier
+              (varid
+                (id)))))
+        (expr
+          (basicexpr
+            (opexpr
+              (atom
+                (literal
+                  (int))))))))
+    (linecomment)
+    (topdecl
+      (puredecl
+        (binder
+          (qidentifier
+            (identifier
+              (varid
+                (id)))))
+        (expr
+          (basicexpr
+            (opexpr
+              (atom
+                (literal
+                  (int))))))))))
+
+================================================================================
+Operator sections, annotated arguments, local modifiers and field lists
+================================================================================
+
+struct point(
+  pub x : int,
+  pub y : ?int = 0,
+)
+
+fun noinline run(xs)
+  tail fun go(n) n
+  xs.map((~))
+  call(xs : list<int>)
+  val n = a.
+    b
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (typedecl
+        (typeid
+          (varid
+            (id)))
+        (conparams
+          (parameters
+            (parameter
+              (pub)
+              (paramid
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id)))))))
+            (parameter
+              (pub)
+              (paramid
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id))))))
+              (expr
+                (basicexpr
+                  (opexpr
+                    (atom
+                      (literal
+                        (int)))))))))))
+    (topdecl
+      (puredecl
+        (inlinemod)
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))))
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (decl
+                    (fipmod
+                      (tailmod))
+                    (fundecl
+                      (identifier
+                        (varid
+                          (id)))
+                      (funbody
+                        (pparameters
+                          (pparameter
+                            (pattern
+                              (identifier
+                                (varid
+                                  (id))))))
+                        (bodyexpr
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (name
+                                    (qidentifier
+                                      (identifier
+                                        (varid
+                                          (id))))))))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id))))))
+                      (name
+                        (qidentifier
+                          (identifier
+                            (varid
+                              (id)))))
+                      (arguments
+                        (argument
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (name
+                                    (qidentifier
+                                      (identifier
+                                        (idop)))))))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id))))))
+                      (arguments
+                        (argument
+                          (expr
+                            (basicexpr
+                              (opexpr
+                                (atom
+                                  (name
+                                    (qidentifier
+                                      (identifier
+                                        (varid
+                                          (id)))))))))
+                          (annot
+                            (typescheme
+                              (tatomic
+                                (tbasic
+                                  (typecon
+                                    (varid
+                                      (id)))
+                                  (targuments
+                                    (type
+                                      (tatomic
+                                        (tbasic
+                                          (typecon
+                                            (varid
+                                              (id))))))))))))))))
+                (statement
+                  (decl
+                    (pattern
+                      (identifier
+                        (varid
+                          (id))))
+                    (expr
+                      (basicexpr
+                        (opexpr
+                          (atom
+                            (name
+                              (qidentifier
+                                (identifier
+                                  (varid
+                                    (id))))))
+                          (name
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))))))))))))))))
+
+================================================================================
+Deprecated spellings the compiler still accepts
+================================================================================
+
+private rec effect poke
+  control poke() : ()
+
+fun main()
+  with handler
+    return x [x]
+    poke() resume(())
+    brk fail() ()
+  run()
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (pub)
+      (typedecl
+        (effectmod)
+        (varid
+          (id))
+        (opdecls
+          (operations
+            (operation
+              (identifier
+                (varid
+                  (id)))
+              (tatomic
+                (tbasic)))))))
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (withstat
+                    (basicexpr
+                      (handlerexpr
+                        (opclauses
+                          (opclausex
+                            (paramid
+                              (identifier
+                                (varid
+                                  (id))))
+                            (bodyexpr
+                              (expr
+                                (basicexpr
+                                  (opexpr
+                                    (atom
+                                      (cexprs
+                                        (expr
+                                          (basicexpr
+                                            (opexpr
+                                              (atom
+                                                (name
+                                                  (qidentifier
+                                                    (identifier
+                                                      (varid
+                                                        (id))))))))))))))))
+                          (opclausex
+                            (qidentifier
+                              (identifier
+                                (varid
+                                  (id))))
+                            (opparams)
+                            (bodyexpr
+                              (expr
+                                (basicexpr
+                                  (opexpr
+                                    (atom
+                                      (name
+                                        (qidentifier
+                                          (identifier
+                                            (varid
+                                              (id))))))
+                                    (arguments
+                                      (argument
+                                        (expr
+                                          (basicexpr
+                                            (opexpr
+                                              (atom)))))))))))
+                          (opclausex
+                            (opclause
+                              (qidentifier
+                                (identifier
+                                  (varid
+                                    (id))))
+                              (opparams)
+                              (bodyexpr
+                                (expr
+                                  (basicexpr
+                                    (opexpr
+                                      (atom))))))))))))
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id)))))))))))))))))

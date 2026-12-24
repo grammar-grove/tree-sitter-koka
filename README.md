@@ -10,6 +10,16 @@ A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Koka, ma
 Forked from [koka-community/tree-sitter-koka](https://github.com/koka-community/tree-sitter-koka) and detached from its fork network. Upstream changes are
 merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
+## Known limitations
+
+- Syntax the Koka compiler no longer accepts is not parsed: `?` in identifiers, `ambient`, `context`, `resource` and
+  `instance` effects, `external`, `use`/`using`, `handler(s)` with local parameters and postfix `as` in patterns.
+- An `if` without `then` is parsed only when the branch is a braced or indented block. With the branch on the same line
+  (`if (c) x`), telling it apart from the condition needs a second expression grammar for a deprecated form.
+- `finally ()` is read as `finally` with the body `()`; write `finally` without parentheses.
+- Files with many syntax errors in long `if`/`elif` chains can recover slowly. Valid input parses in linear time.
+- Nesting more than 510 layout blocks is a parse error: the scanner state is limited to 1024 bytes.
+
 ## Use
 
 This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which

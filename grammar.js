@@ -3,9 +3,26 @@
 
 module.exports = grammar({
   name: "koka",
-  externals: ($) => [$._open_brace, $._close_brace, $._semi, $._raw_string, $._end_continuation_signal],
+  externals: ($) => [
+    $._open_brace,
+    $._close_brace,
+    $._semi,
+    $._raw_string,
+    $._end_continuation_signal,
+    $.linecomment,
+    $.blockcomment,
+    $._string_content,
+    $._error_sentinel,
+  ],
   extras: ($) => [/[ \t\r\n]/, $.linecomment, $.blockcomment],
-  conflicts: ($) => [[$.ifexpr], [$.opexpr]],
+  conflicts: ($) => [
+    [$.ifexpr],
+    [$.opexpr],
+    [$.parameters],
+    [$.varid, $.handlerexpr],
+    [$.varid, $.fipmod],
+    [$.varid, $.opclausex],
+  ],
   rules: {
     program: ($) =>
       seq(
@@ -15,12 +32,14 @@ module.exports = grammar({
           seq(optional($._semis), optional($.declarations)),
         ),
       ),
-    eimport: ($) => seq($._IMPORT_EXTERN, $.externimpbody),
-    import: ($) => seq(optional($.pub), "import", $.modulepath, optional(seq("=", $.modulepath))),
+    eimport: ($) => seq(optional($.pub), $._IMPORT_EXTERN, $.externimpbody),
+    import: ($) =>
+      seq(optional($.pub), "import", $.modulepath, optional(choice(seq("=", $.modulepath), braced($, $.importtarget)))),
+    importtarget: ($) => seq($._targetguard, $.modulepath),
     modulepath: ($) => choice($.varid, $.qvarid),
-    pub: (_) => "pub",
-    _semis: ($) => repeat1(alias($._semi, ";")),
-    declarations: ($) => repeat1(seq(choice($.import, $.eimport, $.fixitydecl, $.topdecl), $._semis)),
+    pub: (_) => choice("pub", "public", "private"),
+    _semis: ($) => prec.right(repeat1(alias($._semi, ";"))),
+    declarations: ($) => lines($, choice($.import, $.eimport, $.fixitydecl, $.topdecl)),
     fixitydecl: ($) => seq(optional($.pub), $.fixity, $.identifier, repeat(seq($._comma, $.identifier))),
     fixity: ($) => choice(seq("infix", $.int), seq("infixr", $.int), seq("infixl", $.int)),
     topdecl: ($) =>
@@ -38,26 +57,17 @@ module.exports = grammar({
         seq(":", $.typescheme),
         seq(optional($.typeparams), $._open_round_brace, optional($.parameters), ")", optional($.annotres)),
       ),
-    externbody: ($) =>
-      choice(
-        seq($._open_brace_, optional($._semis), repeat1(seq($.externstat, $._semis)), $._close_brace_),
-        seq($._open_brace_, optional($._semis), $._close_brace_),
-      ),
-    externstat: ($) =>
-      choice(seq($.externtarget, optional($.externinline), $.string), seq(optional($.externinline), $.string)),
+    externbody: ($) => braced($, $.externstat),
+    externstat: ($) => seq(optional($._targetguard), optional($.externinline), $.string),
     externinline: ($) => "inline",
-    externimpbody: ($) =>
-      choice(
-        seq("=", $.externimp),
-        seq($._open_brace_, optional($._semis), repeat1(seq($.externimp, $._semis)), $._close_brace_),
-      ),
-    externimp: ($) =>
-      choice(
-        seq($.externtarget, $.varid, $.string),
-        seq($.externtarget, $._open_brace_, repeat1(seq($.externval, $._semis)), $._close_brace_),
-      ),
+    externimpbody: ($) => choice(seq("=", $.externimp), braced($, $.externimp)),
+    externimp: ($) => seq(optional($._targetguard), choice(seq($.varid, $.string), braced($, $.externval))),
     externval: ($) => seq($.varid, "=", $.string),
-    externtarget: ($) => choice("cs", "js", "c"),
+    externtarget: ($) => choice("cs", "js", "c", "default"),
+    _targetguard: ($) => choice(seq($.externtarget, optional($.externattrs)), $.externattrs),
+    externattrs: ($) => seq($._open_square_brace, optional(sepComma($, $.externattr)), "]"),
+    externattr: ($) => seq($._attrname, "=", $._attrname, repeat(seq("|", $._attrname))),
+    _attrname: ($) => choice($.varid, $.string),
     aliasdecl: ($) => seq("alias", $.typeid, optional($.typeparams), optional($.kannot), "=", $.type),
     typedecl: ($) =>
       choice(
@@ -104,10 +114,11 @@ module.exports = grammar({
           $.opdecls,
         ),
       ),
-    typemod: ($) => choice($.structmod, "open", "extend", "co", "div", "lazy"),
+    typemod: ($) => choice($.structmod, "open", "extend", "co", "div", "rec", "lazy"),
     structmod: ($) => choice("value", "reference", "ref"),
-    effectmod: ($) => choice("div", "linear", seq("linear", "div")),
-    typebody: ($) => seq($._open_brace_, optional($._semis), optional($.constructors), $._close_brace_),
+    effectmod: ($) =>
+      choice("scoped", seq(optional("scoped"), choice("div", "rec", "linear", seq("linear", choice("div", "rec"))))),
+    typebody: ($) => braced($, optional($.constructors), true),
     typeid: ($) =>
       choice(
         seq($._open_round_brace, optional($._commas), ")"),
@@ -119,10 +130,10 @@ module.exports = grammar({
       ),
     _commas: ($) => repeat1($._comma),
     _comma: ($) => prec.right(seq(",", optional($._end_continuation_signal))),
-    constructors: ($) => repeat1(seq($.constructor, $._semis)),
+    constructors: ($) => lines($, $.constructor),
     constructor: ($) =>
       choice(
-        seq(optional($.pub), optional($.con), $.conid, optional($.typeparams), optional($.conparams)),
+        seq(optional($.pub), optional($.con), $._qconstructor, optional($.typeparams), optional($.conparams)),
         seq(
           optional($.pub),
           "lazy",
@@ -137,12 +148,12 @@ module.exports = grammar({
     con: ($) => "con",
     conparams: ($) =>
       choice(
-        seq($._open_round_brace, $.parameters, ")"),
-        seq($._open_brace_, optional($._semis), optional($.sconparams), $._close_brace_),
+        seq($._open_round_brace, optional(seq($.parameters, optional($._comma))), ")"),
+        braced($, optional($.sconparams), true),
       ),
-    sconparams: ($) => seq($.parameter, $._semis, repeat(seq($.parameter, $._semis))),
-    opdecls: ($) => seq($._open_brace_, optional($._semis), optional($.operations), $._close_brace_),
-    operations: ($) => seq($.operation, $._semis, repeat(seq($.operation, $._semis))),
+    sconparams: ($) => lines($, $.parameter),
+    opdecls: ($) => braced($, optional($.operations), true),
+    operations: ($) => lines($, $.operation),
     operation: ($) =>
       choice(
         seq(optional($.pub), "val", $.identifier, optional($.typeparams), ":", $.tatomic),
@@ -160,7 +171,7 @@ module.exports = grammar({
         seq(
           optional($.pub),
           optional($.controlmod),
-          "ctl",
+          choice("ctl", "control"),
           $.identifier,
           optional($.typeparams),
           $._open_round_brace,
@@ -173,7 +184,10 @@ module.exports = grammar({
     puredecl: ($) =>
       choice(
         field("val", seq(optional($.inlinemod), "val", $.binder, "=", $._blockexpr)),
-        field("fun", seq(optional($.inlinemod), optional($.fipmod), "fun", $.qidentifier, $.funbody)),
+        field(
+          "fun",
+          seq(optional($.inlinemod), optional($.fipmod), "fun", optional($.inlinemod), $.qidentifier, $.funbody),
+        ),
       ),
     inlinemod: ($) => choice("inline", "noinline"),
     fipmod: ($) =>
@@ -185,7 +199,7 @@ module.exports = grammar({
     fiplimit: ($) => choice(seq($._open_round_brace, $.int, ")"), seq($._open_round_brace, "_", ")")),
     tailmod: ($) => "tail",
     fundecl: ($) => seq($.identifier, $.funbody),
-    binder: ($) => choice($.qidentifier, seq($.qidentifier, ":", $.type)),
+    binder: ($) => seq($.qidentifier, optional(seq(":", $.type))),
     funbody: ($) =>
       choice(
         seq(optional($.typeparams), $._open_round_brace, optional($.pparameters), ")", $.bodyexpr),
@@ -201,11 +215,11 @@ module.exports = grammar({
         ),
       ),
     annotres: ($) => seq(":", $.tresult),
-    block: ($) => seq($._open_brace_, optional($._semis), repeat(seq($.statement, $._semis)), $._close_brace_),
+    block: ($) => braced($, $.statement),
     statement: ($) => choice($.decl, $.withstat, seq($.withstat, "in", $._blockexpr), $.returnexpr, $.basicexpr),
     decl: ($) =>
       choice(
-        field("fun", seq("fun", $.fundecl)),
+        field("fun", seq(optional($.inlinemod), optional($.fipmod), "fun", $.fundecl)),
         field("val", seq("val", $._apattern, "=", $._blockexpr)),
         field("var", seq("var", $.binder, ":=", $._blockexpr)),
       ),
@@ -213,16 +227,24 @@ module.exports = grammar({
     _blockexpr: ($) => $.expr,
     expr: ($) => choice($.withexpr, $.block, $.returnexpr, $.valexpr, $.basicexpr),
     basicexpr: ($) => choice($.ifexpr, $.matchexpr, $.handlerexpr, $.fnexpr, $.opexpr),
-    matchexpr: ($) =>
-      choice(
-        seq("match", $.ntlexpr, $._open_brace_, optional($._semis), optional($.matchrules), $._close_brace_),
-        seq("lazy", "match", $.ntlexpr, $._open_brace_, optional($._semis), optional($.matchrules), $._close_brace_),
-      ),
+    matchexpr: ($) => seq(optional("lazy"), "match", $.ntlexpr, braced($, optional($.matchrules), true)),
     fnexpr: ($) => seq("fn", $.funbody),
     returnexpr: ($) => seq("return", $.expr),
     ifexpr: ($) =>
-      choice(seq("if", $.ntlexpr, "then", $._blockexpr, optional($.elifs)), seq("if", $.ntlexpr, "return", $.expr)),
-    elifs: ($) => seq(repeat(seq("elif", $.ntlexpr, "then", $._blockexpr)), "else", $._blockexpr),
+      choice(
+        seq("if", $.ntlexpr, choice(seq("then", $._blockexpr), $.block), optional($.elifs)),
+        seq("if", $.ntlexpr, "return", $.expr),
+      ),
+    elifs: ($) =>
+      prec.right(
+        choice(
+          seq(
+            repeat1(seq("elif", $.ntlexpr, choice(seq("then", $._blockexpr), $.block))),
+            optional(seq("else", $._blockexpr)),
+          ),
+          seq("else", $._blockexpr),
+        ),
+      ),
     valexpr: ($) => seq("val", $._apattern, "=", $._blockexpr, "in", $.expr),
     opexpr: ($) =>
       sep1(
@@ -270,17 +292,23 @@ module.exports = grammar({
       ),
     name: ($) => choice($.qidentifier, $._qconstructor, $.qimplicit),
     literal: ($) => choice($.int, $.float, $.char, $.string),
-    mask: ($) => seq("mask", optional($.behindmod), $._open_angle_brace, $.tbasic, ">"),
+    mask: ($) => seq(choice("mask", "inject"), optional($.behindmod), $._open_angle_brace, sepComma($, $.tbasic), ">"),
     behindmod: ($) => "behind",
     ctxexpr: ($) => seq("ctx", $.atom),
     ctxhole: ($) => "_",
     arguments: ($) => seq($.argument, repeat(seq($._comma, $.argument))),
-    argument: ($) => choice($.expr, seq($.identifier, "=", $.expr), seq($.qimplicit, "=", $.expr)),
-    parameters: ($) => seq($.parameter, repeat(seq($._comma, $.parameter))),
+    argument: ($) =>
+      choice(seq($.expr, optional($.annot)), seq($.identifier, "=", $.expr), seq($.qimplicit, "=", $.expr)),
+    parameters: ($) => sepComma($, $.parameter),
     parameter: ($) =>
-      choice(
-        seq(optional($.borrow), optional($.pub), $.paramid, ":", $.type),
-        seq(optional($.borrow), optional($.pub), $.paramid, ":", $.type, "=", $.expr),
+      seq(
+        optional($.borrow),
+        optional($.pub),
+        optional(choice($.paramid, $.qimplicit)),
+        ":",
+        optional("?"),
+        $.type,
+        optional(seq("=", $.expr)),
       ),
     paramid: ($) => choice($.identifier, $.wildcard),
     borrow: ($) => "^",
@@ -333,8 +361,9 @@ module.exports = grammar({
     qconid: ($) => $.qconid,
     conid: ($) => $.conid,
     op: ($) => choice($.OP, ">", $._open_angle_brace, "|", ":="),
-    matchrules: ($) => repeat1(seq($.matchrule, $._semis)),
-    matchrule: ($) => choice(seq($.patterns, "|", $.expr, "->", $._blockexpr), seq($.patterns, "->", $._blockexpr)),
+    matchrules: ($) => lines($, $.matchrule),
+    matchrule: ($) =>
+      seq($.patterns, choice(repeat1(seq("|", $.expr, "->", $._blockexpr)), seq("->", $._blockexpr), $.block)),
     patterns: ($) => seq($.pattern, repeat(seq($._comma, $.pattern))),
     apatterns: ($) => seq($._apattern, repeat(seq($._comma, $._apattern))),
     _apattern: ($) => seq($.pattern, optional($.annot)),
@@ -343,8 +372,9 @@ module.exports = grammar({
         repeat(seq($.identifier, "as")),
         choice(
           $.identifier,
-          field("constructor", $.conid),
-          field("constructor", seq($.conid, $._open_round_brace, optional($.patargs), ")")),
+          $.qvarid,
+          field("constructor", $._qconstructor),
+          field("constructor", seq($._qconstructor, $._open_round_brace, optional($.patargs), ")")),
           field("tuple", seq($._open_round_brace, optional($.apatterns), ")")),
           field("list", seq($._open_square_brace, optional($.apatterns), "]")),
           $.literal,
@@ -355,28 +385,39 @@ module.exports = grammar({
     patarg: ($) => choice(seq($.identifier, "=", $._apattern), $._apattern),
     handlerexpr: ($) =>
       choice(
-        seq(optional($.override), "handler", optional($.witheff), $.opclauses),
-        seq(optional($.override), "handle", optional($.witheff), $.ntlexpr, $.opclauses),
-        seq("named", "handler", optional($.witheff), $.opclauses),
-        seq("named", "handle", optional($.witheff), $.ntlexpr, $.opclauses),
+        seq(optional(choice($.override, "named")), "handler", optional($.witheff), optional("scoped"), $._handlerbody),
+        seq(
+          optional(choice($.override, "named")),
+          "handle",
+          optional($.witheff),
+          optional("scoped"),
+          $.ntlexpr,
+          $._handlerbody,
+        ),
       ),
+    _handlerbody: ($) => choice($.opclauses, $.opclause),
     override: ($) => "override",
     witheff: ($) => seq($._open_angle_brace, $._anntype, ">"),
     withstat: ($) =>
       choice(
         seq("with", $.basicexpr),
-        seq("with", $.binder, "<-", $.basicexpr),
+        seq("with", $.binder, choice("<-", "="), $.basicexpr),
         seq("with", optional($.override), optional($.witheff), $.opclause),
-        seq("with", $.binder, "<-", optional($.witheff), $.opclause),
+        seq("with", optional($.override), optional($.witheff), $.opclauses),
+        seq("with", $.binder, choice("<-", "="), optional($.witheff), $.opclause),
+        seq("with", $.binder, choice("<-", "="), optional($.witheff), $.opclauses),
       ),
     withexpr: ($) => seq($.withstat, "in", $._blockexpr),
-    opclauses: ($) =>
-      choice(
-        seq($._open_brace_, optional($._semis), repeat1(seq($.opclausex, $._semis)), $._close_brace_),
-        seq($._open_brace_, optional($._semis), $._close_brace_),
-      ),
+    opclauses: ($) => braced($, $.opclausex),
     opclausex: ($) =>
-      choice(seq("finally", $.bodyexpr), seq("initially", $._open_round_brace, $.opparam, ")", $.bodyexpr), $.opclause),
+      choice(
+        seq("finally", $.bodyexpr),
+        seq("initially", $._open_round_brace, $.opparam, ")", $.bodyexpr),
+        $.opclause,
+        // Deprecated forms the compiler still accepts: an operation without `fun`/`ctl`, and `return x`.
+        seq($.qidentifier, $.opparams, $.bodyexpr),
+        seq("return", $.paramid, $.bodyexpr),
+      ),
     opclause: ($) =>
       choice(
         seq("val", $.qidentifier, "=", $._blockexpr),
@@ -385,7 +426,12 @@ module.exports = grammar({
         seq(
           choice(
             seq(optional($.controlmod), "ctl"),
-            "brk", // Deprecated
+            // Deprecated
+            "brk",
+            "control",
+            "rcontrol",
+            "rawctl",
+            "except",
           ),
           $.qidentifier,
           $.opparams,
@@ -398,8 +444,7 @@ module.exports = grammar({
     opparam: ($) => choice($.paramid, seq($.paramid, ":", $.type)),
     tbinder: ($) => seq($.varid, optional($.kannot)),
     typescheme: ($) => seq(optional($.someforalls), $._tarrow, optional($.qualifier)),
-    type: ($) =>
-      choice(seq("forall", $.typeparams, $._tarrow, optional($.qualifier)), seq($._tarrow, optional($.qualifier))),
+    type: ($) => seq(optional($.someforalls), $._tarrow, optional($.qualifier)),
     someforalls: ($) =>
       choice(seq("some", $.typeparams, "forall", $.typeparams), seq("some", $.typeparams), seq("forall", $.typeparams)),
     typeparams: ($) => seq($._open_angle_brace, optional(seq($.tbinder, repeat(seq($._comma, $.tbinder)))), ">"),
@@ -431,7 +476,7 @@ module.exports = grammar({
         "ctx",
       ),
     tparams: ($) => seq($.tparam, repeat(seq($._comma, $.tparam))),
-    tparam: ($) => choice(seq($.identifier, ":", $._anntype), $._anntype),
+    tparam: ($) => choice(seq(choice($.identifier, $.qimplicit), ":", optional("?"), $._anntype), $._anntype),
     targuments: ($) => seq($._anntype, repeat(seq($._comma, $._anntype))),
     _anntype: ($) => seq($.type, optional($.kannot)),
     kannot: ($) => seq("::", $.kind),
@@ -448,14 +493,10 @@ module.exports = grammar({
     _open_round_brace: ($) => prec.right(seq("(", optional($._end_continuation_signal))),
     _IMPORT_EXTERN: ($) => choice(seq("import", "extern"), seq("extern", "import")),
     // Character classes
-    _symbols: (_) => /[$%&*+@!\\^~=.\-:?|<>]+|\//,
-    conid: (_) => /@?[A-Z][a-zA-Z0-9_-]*'*/,
-    id: (_) => /@?[a-z][a-zA-Z0-9_-]*'*/,
+    _symbols: (_) => /[$%&*+!\\^#~=.\-:|<>]+|\//,
+    conid: (_) => /@?[A-Z][a-zA-Z0-9_@-]*'*/,
+    id: (_) => /@?[a-z][a-zA-Z0-9_@-]*'*/,
     escape: (_) => token.immediate(/\\([nrt\\"']|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{6})/),
-
-    // Comments
-    linecomment: (_) => token(seq("//", /.*/)),
-    blockcomment: ($) => seq("/*", repeat(choice(/[^*]|\*[^/]/, $.blockcomment)), "*/"),
 
     // Numbers
     float: (_) =>
@@ -466,17 +507,16 @@ module.exports = grammar({
     int: (_) => choice(/-?(0|[1-9](_?[0-9]+(_[0-9]+)*)?)/, /-?0[xX][0-9a-fA-F]+(_[0-9a-fA-F]+)*/),
 
     // Identifiers and operators
-    qconid: (_) => /([a-z][a-zA-Z0-9_-]*'*\/)+@?[A-Z][a-zA-Z0-9_-]*'*/,
-    qid: (_) => /([a-z][a-zA-Z0-9_-]*'*\/)+@?[a-z][a-zA-Z0-9_-]*'*/,
-    qidop: (_) => /([a-z][a-zA-Z0-9_-]*'*\/)+\(([$%&*+@!\\^~=.\-:?|<>]+|\/)\)/,
-    idop: (_) => seq("(", token.immediate(/[$%&*+@!\\^~=.\-:?|<>]+|\//), token.immediate(")")),
+    qconid: (_) => /([a-z][a-zA-Z0-9_@-]*'*\/)+(#([a-z][a-zA-Z0-9_@-]*'*\/)*)?@?[A-Z][a-zA-Z0-9_@-]*'*/,
+    qid: (_) => /([a-z][a-zA-Z0-9_@-]*'*\/)+(#([a-z][a-zA-Z0-9_@-]*'*\/)*)?@?[a-z][a-zA-Z0-9_@-]*'*/,
+    qidop: (_) => /([a-z][a-zA-Z0-9_@-]*'*\/)+(#([a-z][a-zA-Z0-9_@-]*'*\/)*)?\(([$%&*+@!\\^#~=.\-:?|<>]+|\/)\)/,
+    idop: (_) => token(seq("(", /[$%&*+@!\\^#~=.\-:?|<>]+|\//, ")")),
     OP: ($) => prec.right(seq($._symbols, optional($._end_continuation_signal))),
-    _WILDCARDID: (_) => /_[a-zA-Z0-9_-]*/,
-    _IMPLICITID: ($) => seq("?", choice($.qid, $.qidop, $.id, $.idop)),
+    _WILDCARDID: (_) => /_[a-zA-Z0-9_@-]*/,
+    _IMPLICITID: (_) => /\.?\?([a-z][a-zA-Z0-9_@-]*'*\/)*(@?[a-z][a-zA-Z0-9_@-]*'*|\(([$%&*+@!\\^#~=.\-:?|<>]+|\/)\))/,
 
     // String
-    string: ($) =>
-      choice($._raw_string, seq('"', repeat(choice(token.immediate(/[^\\"]+/), $.escape)), token.immediate('"'))),
+    string: ($) => choice($._raw_string, seq('"', repeat(choice($._string_content, $.escape)), token.immediate('"'))),
     char: ($) => seq("'", choice(token.immediate(/[^\\']/), $.escape), token.immediate("'")),
   },
 });
@@ -492,4 +532,35 @@ module.exports = grammar({
  */
 function sep1(rule, sep) {
   return seq(rule, repeat(seq(sep, rule)));
+}
+
+/**
+ * Terminator-separated lines; the last terminator is optional.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} rule
+ */
+function lines($, rule) {
+  return prec.right(seq(rule, repeat(seq($._semis, rule)), optional($._semis)));
+}
+
+/**
+ * A layout block.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} rule
+ * @param {boolean} [whole] whether `rule` already covers every line
+ */
+function braced($, rule, whole = false) {
+  return seq($._open_brace_, optional($._semis), whole ? rule : optional(lines($, rule)), $._close_brace_);
+}
+
+/**
+ * Comma-separated list.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @param {RuleOrLiteral} rule
+ */
+function sepComma($, rule) {
+  return seq(rule, repeat(seq($._comma, rule)));
 }

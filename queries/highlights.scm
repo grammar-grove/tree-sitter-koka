@@ -50,6 +50,7 @@
   "forall"
   "handle"
   "handler"
+  "inject"
   "in"
   "infix"
   "infixl"
@@ -74,6 +75,11 @@
 [
   (con)
   "ctl"
+  "brk"
+  "control"
+  "rcontrol"
+  "rawctl"
+  "except"
   "fn"
   "fun"
 ] @keyword.function
@@ -107,6 +113,7 @@
   "abstract"
   "extern"
   "final"
+  "scoped"
   (inlinemod)
   (externinline)
   (typemod)
@@ -115,7 +122,6 @@
   "named"
   (override)
   (controlmod)
-  ;"scoped" ; scoped is actually an effect modifier, but it is not in the current parser.
   (tailmod)
 ] @keyword.storage.modifier
 
@@ -232,3 +238,7 @@
   "initially"
   "finally"
 ] @function.builtin
+
+; Qualified binder names
+(pattern
+  (qvarid) @variable)
