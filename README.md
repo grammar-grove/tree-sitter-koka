@@ -12,10 +12,13 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
 
 ## Known limitations
 
-- Syntax the Koka compiler no longer accepts is not parsed: `?` in identifiers, `ambient`, `context`, `resource` and
-  `instance` effects, `external`, `use`/`using`, `handler(s)` with local parameters and postfix `as` in patterns.
-- Files with many syntax errors in long `if`/`elif` chains can recover slowly. Valid input parses in linear time.
-- Nesting more than 510 layout blocks is a parse error: the scanner state is limited to 1024 bytes.
+- Syntax the Koka compiler no longer accepts is not parsed, so that code it rejects is not presented as valid:
+  `?` in identifiers, `ambient`, `context`, `resource` and `instance` effects, `external`, `use`/`using`,
+  `handler(s)` with local parameters and postfix `as` in patterns. Much of the compiler's `lib/v1` and some of its
+  `test` directory still use them.
+- Files with many syntax errors in long `if`/`elif` chains can recover slowly (seconds for thousands of branches),
+  which is the cost of tree-sitter's error recovery. Valid input parses in linear time.
+- Nesting more than 510 layout blocks is a parse error: tree-sitter limits the scanner state to 1024 bytes.
 
 ## Use
 

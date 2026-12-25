@@ -56,3 +56,52 @@ pub fun id(x : int) : int
                         (identifier
                           (varid
                             (id)))))))))))))))
+
+================================================================================
+Optional parameter types on top-level functions
+================================================================================
+
+fun f(y : ?int = 1)
+  y
+
+--------------------------------------------------------------------------------
+
+(program
+  (declarations
+    (topdecl
+      (puredecl
+        (qidentifier
+          (identifier
+            (varid
+              (id))))
+        (funbody
+          (pparameters
+            (pparameter
+              (pattern
+                (identifier
+                  (varid
+                    (id))))
+              (type
+                (tatomic
+                  (tbasic
+                    (typecon
+                      (varid
+                        (id))))))
+              (expr
+                (basicexpr
+                  (opexpr
+                    (atom
+                      (literal
+                        (int))))))))
+          (bodyexpr
+            (expr
+              (block
+                (statement
+                  (basicexpr
+                    (opexpr
+                      (atom
+                        (name
+                          (qidentifier
+                            (identifier
+                              (varid
+                                (id)))))))))))))))))

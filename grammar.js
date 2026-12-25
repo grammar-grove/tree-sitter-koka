@@ -349,8 +349,9 @@ module.exports = grammar({
     pparameter: ($) =>
       choice(
         seq(optional($.borrow), $.pattern),
-        seq(optional($.borrow), $.pattern, ":", $.type),
-        seq(optional($.borrow), $.pattern, ":", $.type, "=", $.expr),
+        // `?int` is the optional type, as in `y : ?int = 1`.
+        seq(optional($.borrow), $.pattern, ":", optional("?"), $.type),
+        seq(optional($.borrow), $.pattern, ":", optional("?"), $.type, "=", $.expr),
         seq(optional($.borrow), $.pattern, "=", $.expr),
         seq(optional($.borrow), $.qimplicit),
         seq(optional($.borrow), $.qimplicit, ":", $.type),
